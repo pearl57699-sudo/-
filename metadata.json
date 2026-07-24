@@ -1,0 +1,6 @@
+{
+  "name": "중학교 형성평가 스마트 퀴즈 시스템",
+  "description": "중학교 수업용 실시간 형성평가 및 자동 채점·분석 시스템 (학생 퀴즈 풀기 & 교사 대시보드)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

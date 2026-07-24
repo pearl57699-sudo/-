@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스마트 형성평가 시스템 (단일 실행 파일)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Header / Navigation -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-black text-xl shadow-lg shadow-blue-500/30">
+          🎓
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-tight">스마트 형성평가 <span class="text-xs bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2 py-0.5 rounded-full font-semibold">단일 실행 모드</span></h1>
+          <p class="text-[11px] text-slate-400">중학교 실시간 퀴즈 & 자동 채점 분석 시스템</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+        <button id="nav-student-btn" onclick="switchMainTab('student')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow-sm">
+          <span>📖</span> 학생 참여
+        </button>
+        <button id="nav-teacher-btn" onclick="switchMainTab('teacher')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700/50">
+          <span>🛡️</span> 교사 대시보드
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Application Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- ================================================================= -->
+    <!-- 1. STUDENT VIEW -->
+    <!-- ================================================================= -->
+    <section id="student-view" class="space-y-6">
+
+      <!-- Step 1: Select Quiz & Enter Student Info -->
+      <div id="student-step-entry" class="max-w-2xl mx-auto space-y-6">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-3">
+          <span class="inline-block px-3 py-1 bg-blue-50 text-blue-700 font-bold text-xs rounded-full border border-blue-100">
+            ⚡ 중학교 형성평가 실시간 응시
+          </span>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">형성평가 퀴즈 참여하기</h2>
+          <p class="text-xs text-slate-500 max-w-md mx-auto">
+            선생님께서 안내해주신 수업 코드를 선택하거나 직접 입력하고 학번/이름을 입력하여 퀴즈에 참여하세요.
+          </p>
+        </div>
+
+        <form onsubmit="handleStudentStart(event)" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+          <!-- Quiz Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">형성평가 퀴즈 선택</label>
+            <select id="student-quiz-select" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <!-- Student Info Inputs -->
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">학년</label>
+              <select id="student-grade-input" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-slate-800 outline-none">
+                <option value="1">1학년</option>
+                <option value="2" selected>2학년</option>
+                <option value="3">3학년</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">반</label>
+              <input type="number" id="student-class-input" value="1" min="1" max="20" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-slate-800 outline-none" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">번호</label>
+              <input type="number" id="student-num-input" value="5" min="1" max="50" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-slate-800 outline-none" required>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">학생 이름 (선택)</label>
+            <input type="text" id="student-name-input" placeholder="예: 홍길동" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-medium text-xs text-slate-800 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500">
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+            🚀 퀴즈 풀기 시작하기
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 2: Solving Quiz -->
+      <div id="student-step-solve" class="hidden max-w-3xl mx-auto space-y-6">
+        <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-md flex items-center justify-between">
+          <div>
+            <span id="quiz-solve-badge" class="px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-300 text-xs font-bold border border-blue-400/30">가정1</span>
+            <h3 id="quiz-solve-title" class="text-lg font-black mt-1">퀴즈 제목</h3>
+            <p id="quiz-solve-student" class="text-xs text-slate-400">2학년 1반 5번 홍길동</p>
+          </div>
+          <button onclick="cancelQuizSolving()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+            나가기
+          </button>
+        </div>
+
+        <form id="quiz-solve-form" onsubmit="handleStudentSubmit(event)" class="space-y-6">
+          <div id="questions-container" class="space-y-6">
+            <!-- Questions rendered by JS -->
+          </div>
+
+          <button type="submit" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
+            ✅ 최종 답안 제출하기
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 3: Result Screen -->
+      <div id="student-step-result" class="hidden max-w-3xl mx-auto space-y-6">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-4">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto font-black shadow-inner">
+            🎉
+          </div>
+          <div>
+            <h3 class="text-2xl font-black text-slate-900">제출이 완료되었습니다!</h3>
+            <p id="result-student-info" class="text-xs text-slate-500 mt-1">2학년 1반 5번 홍길동 학생</p>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 max-w-sm mx-auto border border-slate-200 flex items-center justify-around">
+            <div>
+              <span class="text-xs font-bold text-slate-500 block">취득 점수</span>
+              <span id="result-score-text" class="text-3xl font-black text-blue-600">100점</span>
+            </div>
+            <div class="w-px h-10 bg-slate-200"></div>
+            <div>
+              <span class="text-xs font-bold text-slate-500 block">정답률</span>
+              <span id="result-accuracy-text" class="text-3xl font-black text-emerald-600">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Review -->
+        <div id="result-review-container" class="space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="text-center pt-2">
+          <button onclick="resetStudentView()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer">
+            🔄 다른 퀴즈 풀어보기
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 2. TEACHER DASHBOARD VIEW -->
+    <!-- ================================================================= -->
+    <section id="teacher-view" class="hidden space-y-6">
+
+      <!-- Password Lock Gate -->
+      <div id="teacher-auth-gate" class="max-w-md mx-auto bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mx-auto font-bold">
+          🔒
+        </div>
+        <div>
+          <h3 class="text-lg font-black text-slate-900">교사 인증 비밀번호</h3>
+          <p class="text-xs text-slate-500 mt-1">교사 대시보드 접근을 위해 비밀번호를 입력하세요. (기본: 0720)</p>
+        </div>
+
+        <form onsubmit="handleTeacherAuth(event)" class="space-y-3">
+          <input type="password" id="teacher-pass-input" placeholder="비밀번호 입력 (기본: 0720)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-center text-sm font-bold tracking-widest outline-none focus:ring-2 focus:ring-blue-500">
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+            대시보드 접속
+          </button>
+        </form>
+      </div>
+
+      <!-- Teacher Main Content -->
+      <div id="teacher-main-content" class="hidden space-y-6">
+
+        <!-- Top Bar Controls -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📊</span>
+            <div>
+              <h2 class="font-black text-base text-slate-900">형성평가 관리 & 결과 분석</h2>
+              <p class="text-[11px] text-slate-500">실시간 학생 채점 현황 및 문항별 오답률 분석</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="openQuizBuilder()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-500/20 transition flex items-center gap-1.5 cursor-pointer">
+              <span>➕</span> 퀴즈 새로 만들기
+            </button>
+            <button onclick="openClearAllModal()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+              <span>🗑️</span> 제출 데이터 정리/삭제
+            </button>
+            <button onclick="lockTeacherDashboard()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              🔒 잠금
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">학년 선택</label>
+            <select id="teacher-filter-grade" onchange="renderTeacherDashboard()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none">
+              <option value="all">전체 학년</option>
+              <option value="1">1학년</option>
+              <option value="2">2학년</option>
+              <option value="3">3학년</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">형성평가 퀴즈 선택</label>
+            <select id="teacher-filter-quiz" onchange="renderTeacherDashboard()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">학번/이름 검색</label>
+            <input type="text" id="teacher-search-input" oninput="renderTeacherDashboard()" placeholder="검색어 입력..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium outline-none">
+          </div>
+
+          <div class="flex items-end">
+            <button onclick="resetTeacherFilters()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              🔄 필터 초기화
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Metric Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 block">총 응시 인원</span>
+            <span id="metric-total-count" class="text-2xl font-black text-slate-900 mt-1 block">0명</span>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 block">평균 점수</span>
+            <span id="metric-avg-score" class="text-2xl font-black text-blue-600 mt-1 block">0점</span>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 block">만점자 수</span>
+            <span id="metric-perfect-count" class="text-2xl font-black text-emerald-600 mt-1 block">0명</span>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 block">최저 점수</span>
+            <span id="metric-lowest-score" class="text-2xl font-black text-amber-600 mt-1 block">0점</span>
+          </div>
+        </div>
+
+        <!-- Question Stats Bar Chart Analysis -->
+        <div id="question-stats-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+            <span>📈</span> 선택된 퀴즈 문항별 정답률 분석
+          </h3>
+          <div id="question-stats-bars" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Registered Quizzes Management -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+              <span>📚</span> 등록된 형성평가 퀴즈 목록
+            </h3>
+          </div>
+          <div id="teacher-quiz-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Submissions Log Table -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+              <span>📋</span> 학생 제출 답안 기록
+            </h3>
+            <span id="submission-count-badge" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-bold">
+              총 0건
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">학번 / 학생 정보</th>
+                  <th class="p-3">퀴즈 / 수업</th>
+                  <th class="p-3">취득 점수</th>
+                  <th class="p-3">제출 시각</th>
+                  <th class="p-3 text-right">상세보기 / 삭제</th>
+                </tr>
+              </thead>
+              <tbody id="submission-table-body" class="divide-y divide-slate-100 text-slate-800 font-medium">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- MODALS -->
+  <!-- ================================================================= -->
+
+  <!-- Student Detail Modal -->
+  <div id="modal-student-detail" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 id="modal-student-title" class="text-base font-black text-slate-900">학생 상세 답안 분석</h3>
+          <p id="modal-student-subtitle" class="text-xs text-slate-500">학번 및 응시 정보</p>
+        </div>
+        <button onclick="closeModal('modal-student-detail')" class="text-slate-400 hover:text-slate-700 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <div id="modal-student-body" class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="border-t pt-3 flex justify-end">
+        <button onclick="closeModal('modal-student-detail')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Single Submission Confirm Modal -->
+  <div id="modal-delete-submission" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3 text-red-600">
+        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center font-bold shrink-0">🗑️</div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">답안 기록 삭제</h3>
+          <p class="text-xs text-slate-500">선택한 학생의 답안을 삭제하시겠습니까?</p>
+        </div>
+      </div>
+      <p id="modal-delete-submission-text" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 font-medium">
+        학생 정보...
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-delete-submission')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">취소</button>
+        <button onclick="confirmDeleteSubmission()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-sm">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear All Submissions Modal -->
+  <div id="modal-clear-all" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3 text-red-600">
+        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center font-bold shrink-0">⚠️</div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">제출 답안 데이터 정리</h3>
+          <p class="text-xs text-slate-500">누적된 학생 제출 데이터 삭제 범위를 선택하세요.</p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="confirmClearSubmissions('filtered')" class="w-full p-3.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-left transition">
+          <span class="block font-bold text-xs text-blue-900">현재 필터링된 답안만 삭제</span>
+          <span id="clear-filtered-count-text" class="text-[11px] text-blue-700">검색/선택 조건에 해당하는 데이터 삭제</span>
+        </button>
+
+        <button onclick="confirmClearSubmissions('all')" class="w-full p-3.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-left transition">
+          <span class="block font-bold text-xs text-red-900">전체 제출 답안 초기화</span>
+          <span id="clear-all-count-text" class="text-[11px] text-red-700">누적된 모든 학생 답안 삭제</span>
+        </button>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeModal('modal-clear-all')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Quiz Confirm Modal -->
+  <div id="modal-delete-quiz" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3 text-red-600">
+        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center font-bold shrink-0">🗑️</div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">퀴즈 삭제 확인</h3>
+          <p class="text-xs text-slate-500">등록된 형성평가 퀴즈를 삭제합니다.</p>
+        </div>
+      </div>
+      <p id="modal-delete-quiz-text" class="text-xs text-slate-800 font-bold bg-slate-50 p-3 rounded-xl border">
+        퀴즈 제목...
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-delete-quiz')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">취소</button>
+        <button onclick="confirmDeleteQuiz()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-sm">퀴즈 삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Builder / Editor Modal -->
+  <div id="modal-quiz-builder" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 id="quiz-builder-modal-title" class="text-base font-black text-slate-900">형성평가 퀴즈 출제 / 수정</h3>
+        <button onclick="closeModal('modal-quiz-builder')" class="text-slate-400 hover:text-slate-700 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+        <!-- Quiz Meta Fields -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div class="col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">퀴즈 제목</label>
+            <input type="text" id="builder-quiz-title" placeholder="예: 중1 가정 영양소 형성평가" class="w-full px-3 py-2 border rounded-lg bg-white font-bold text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">과목</label>
+            <input type="text" id="builder-quiz-subject" placeholder="가정" class="w-full px-3 py-2 border rounded-lg bg-white font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">대상 학년</label>
+            <select id="builder-quiz-grade" class="w-full px-3 py-2 border rounded-lg bg-white font-bold">
+              <option value="중1">중1</option>
+              <option value="중2">중2</option>
+              <option value="중3">중3</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">수업 코드 (참여 코드)</label>
+            <input type="text" id="builder-quiz-code" placeholder="예: 가정1" class="w-full px-3 py-2 border rounded-lg bg-white font-bold text-blue-700">
+          </div>
+          <div class="col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">퀴즈 설명</label>
+            <input type="text" id="builder-quiz-desc" placeholder="퀴즈 개요 설명..." class="w-full px-3 py-2 border rounded-lg bg-white">
+          </div>
+        </div>
+
+        <!-- Questions List Builder -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-sm text-slate-900">문항 구성</h4>
+            <button onclick="addBuilderQuestion()" class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-bold hover:bg-blue-100 transition">
+              ➕ 문항 추가
+            </button>
+          </div>
+
+          <div id="builder-questions-list" class="space-y-4">
+            <!-- Questions rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t pt-3 flex items-center justify-end gap-2">
+        <button onclick="closeModal('modal-quiz-builder')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">취소</button>
+        <button onclick="saveBuilderQuiz()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm">💾 퀴즈 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message Popup -->
+  <div id="toast-popup" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl font-bold text-xs flex items-center gap-2 border border-slate-700">
+    <span class="text-emerald-400">✓</span>
+    <span id="toast-text">알림 메세지</span>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- JAVASCRIPT LOGIC -->
+  <!-- ================================================================= -->
+  <script>
+    // Storage Keys
+    const QUIZZES_KEY = 'edutech_quizzes_v3';
+    const SUBMISSIONS_KEY = 'edutech_submissions_v3';
+    const ADMIN_PASS_KEY = 'edutech_admin_password_v3';
+
+    // Sample Default Quizzes Data
+    const SAMPLE_QUIZZES = [
+      {
+        id: 'quiz-he-1',
+        title: '중1 가정: 청소년의 성장과 영양 형성평가',
+        subject: '가정',
+        grade: '중1',
+        classCode: '가정1',
+        description: '청소년기의 신체적 변화와 6대 영양소에 관한 형성평가입니다.',
+        createdAt: '2026-03-10 09:00:00',
+        questions: [
+          {
+            id: 'q-he1-1',
+            type: 'multiple_choice',
+            question: '다음 중 우리 몸에 에너지를 공급하는 3대 영양소에 해당하지 않는 것은 무엇인가요?',
+            options: ['탄수화물', '단백질', '지방', '비타민'],
+            correctAnswer: '3',
+            explanation: '비타민은 몸의 기능을 조절하며 에너지를 내지 않습니다. 3대 대량 영양소는 탄수화물, 단백질, 지방입니다.',
+            points: 25,
+          },
+          {
+            id: 'q-he1-2',
+            type: 'multiple_choice',
+            question: '청소년기 골격과 치아 형성에 중요하며 뼈 건강을 위해 꼭 필요한 무기질 성분은 무엇인가요?',
+            options: ['칼슘', '나트륨', '철분', '칼륨'],
+            correctAnswer: '0',
+            explanation: '칼슘은 뼈와 치아의 주성분으로 청소년기 성장발육에 필수적인 영양소입니다.',
+            points: 25,
+          },
+          {
+            id: 'q-he1-3',
+            type: 'short_answer',
+            question: '식품을 구입할 때 제품에 표시된 유통기한, 원재료명, 영양성분 등을 확인하는 정식 명칭은 무엇인가요? (한글 6글자)',
+            correctAnswer: '식품표시제도',
+            acceptableAnswers: ['식품표시', '식품표시제'],
+            explanation: '식품의 정보와 소비자의 알 권리를 보장하는 제도는 식품표시제도입니다.',
+            points: 25,
+          },
+          {
+            id: 'q-he1-4',
+            type: 'short_answer',
+            question: '영양소 중 우리 몸의 근육, 장기, 혈액 등을 구성하는 주된 성분의 이름은 무엇인가요? (한글 3글자)',
+            correctAnswer: '단백질',
+            acceptableAnswers: ['프로틴', 'protein'],
+            explanation: '단백질은 신체 조직을 구성하고 성장 및 수리에 필요한 필수 영양소입니다.',
+            points: 25,
+          },
+        ],
+      },
+      {
+        id: 'quiz-he-2',
+        title: '중2 가정: 의복 관리와 주거 공간 형성평가',
+        subject: '가정',
+        grade: '중2',
+        classCode: '가정2',
+        description: '의복의 세탁과 보관, 주거 공간의 효율적 활용에 관한 형성평가입니다.',
+        createdAt: '2026-03-11 10:00:00',
+        questions: [
+          {
+            id: 'q-he2-1',
+            type: 'multiple_choice',
+            question: '의복에 부착되어 세탁 방법, 다림질 온도, 건조 방법 등을 기호로 안내하는 라벨의 명칭은 무엇인가요?',
+            options: ['취급주의 표시', '가격표', '원산지 라벨', '브랜드 태그'],
+            correctAnswer: '0',
+            explanation: '취급주의 표시(세탁 기호)는 옷을 적절하게 세탁하고 관리하기 위한 안내 라벨입니다.',
+            points: 25,
+          },
+          {
+            id: 'q-he2-2',
+            type: 'multiple_choice',
+            question: '다음 중 주택의 공간 구분에서 가족 전체가 모여 대화하고 휴식하는 대표적인 공용 공간은 어디인가요?',
+            options: ['거실', '침실', '욕실', '서재'],
+            correctAnswer: '0',
+            explanation: '거실은 가족 공동 생활과 휴식을 위한 대표적인 공용 공간입니다.',
+            points: 25,
+          },
+          {
+            id: 'q-he2-3',
+            type: 'short_answer',
+            question: '천연 섬유 중 면, 마와 같이 식물에서 얻는 섬유를 통틀어 무슨 섬유라고 하나요? (한글 5글자)',
+            correctAnswer: '식물성 섬유',
+            acceptableAnswers: ['식물성섬유'],
+            explanation: '목화나 대마 등 식물에서 추출한 섬유를 식물성 섬유라고 합니다.',
+            points: 25,
+          },
+          {
+            id: 'q-he2-4',
+            type: 'short_answer',
+            question: '의류나 천 제품을 세탁할 때 물의 온도와 세제의 종류를 지켜 섬유의 손상을 줄이는 세탁 방식을 무엇이라고 하나요? (한글 4글자)',
+            correctAnswer: '물세탁',
+            explanation: '물과 세제를 이용하여 때를 빠지게 하는 세탁 방식을 물세탁이라고 합니다.',
+            points: 25,
+          },
+        ],
+      },
+      {
+        id: 'quiz-tech-1',
+        title: '중1 기술: 제조 기술과 재료의 이해 형성평가',
+        subject: '기술',
+        grade: '중1',
+        classCode: '기술1',
+        description: '제조 기술의 특성과 목재, 금속, 플라스틱 재료의 성질에 관한 형성평가입니다.',
+        createdAt: '2026-03-12 11:00:00',
+        questions: [
+          {
+            id: 'q-tech1-1',
+            type: 'multiple_choice',
+            question: '다음 중 원료를 가공하여 인간 생활에 필요한 물건을 만드는 기술 영역은 무엇인가요?',
+            options: ['제조 기술', '건설 기술', '수송 기술', '통신 기술'],
+            correctAnswer: '0',
+            explanation: '재료와 원료를 가공하여 제품을 만드는 기술은 제조 기술입니다.',
+            points: 25,
+          },
+          {
+            id: 'q-tech1-2',
+            type: 'multiple_choice',
+            question: '열을 가하면 말랑말랑해지고 식으면 다시 가공할 수 있어 재활용이 쉬운 플라스틱 종류는 무엇인가요?',
+            options: ['열가소성 플라스틱', '열경화성 플라스틱', '합성 고무', '강화 유리'],
+            correctAnswer: '0',
+            explanation: '열가소성 플라스틱은 열을 가할 때마다 변형이 가능하여 재활용이 용이합니다.',
+            points: 25,
+          },
+          {
+            id: 'q-tech1-3',
+            type: 'short_answer',
+            question: '나무의 줄기를 잘라 만든 재료로 나뭇결이 아름답고 가공하기 쉬운 재료의 이름은 무엇인가요? (한글 2글자)',
+            correctAnswer: '목재',
+            explanation: '나무에서 얻는 자연 재료인 목재는 가구 및 인테리어에 많이 쓰입니다.',
+            points: 25,
+          },
+          {
+            id: 'q-tech1-4',
+            type: 'short_answer',
+            question: '철, 알루미늄, 구리 등 광석에서 제련하여 만들며 전도성과 강도가 뛰어난 재료는 무엇인가요? (한글 2글자)',
+            correctAnswer: '금속',
+            acceptableAnswers: ['금속재료'],
+            explanation: '열과 전기를 잘 전달하며 높은 강도를 가지는 물질을 금속이라고 합니다.',
+            points: 25,
+          },
+        ],
+      }
+    ];
+
+    // Global State Variables
+    let quizzes = [];
+    let submissions = [];
+    let isTeacherUnlocked = false;
+
+    // Active Quiz Solving State
+    let activeQuiz = null;
+    let activeStudentInfo = null;
+
+    // Active Modals Data State
+    let submissionToDeleteId = null;
+    let quizToDeleteId = null;
+    let builderEditingQuiz = null;
+
+    // Toast Utility
+    function showToast(msg) {
+      const toast = document.getElementById('toast-popup');
+      document.getElementById('toast-text').innerText = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2500);
+    }
+
+    // Initialize LocalStorage
+    function initData() {
+      try {
+        const rawQuizzes = localStorage.getItem(QUIZZES_KEY);
+        if (rawQuizzes) {
+          quizzes = JSON.parse(rawQuizzes);
+        } else {
+          quizzes = SAMPLE_QUIZZES;
+          localStorage.setItem(QUIZZES_KEY, JSON.stringify(quizzes));
+        }
+      } catch (e) {
+        quizzes = SAMPLE_QUIZZES;
+      }
+
+      try {
+        const rawSubmissions = localStorage.getItem(SUBMISSIONS_KEY);
+        if (rawSubmissions) {
+          submissions = JSON.parse(rawSubmissions);
+        } else {
+          submissions = generateDemoSubmissions();
+          localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(submissions));
+        }
+      } catch (e) {
+        submissions = [];
+      }
+
+      if (!localStorage.getItem(ADMIN_PASS_KEY)) {
+        localStorage.setItem(ADMIN_PASS_KEY, '0720');
+      }
+
+      populateStudentQuizDropdown();
+    }
+
+    function generateDemoSubmissions() {
+      const defaultQuiz = quizzes[0];
+      if (!defaultQuiz) return [];
+      return [
+        {
+          id: 'sub-1',
+          quizId: defaultQuiz.id,
+          quizTitle: defaultQuiz.title,
+          classCode: defaultQuiz.classCode,
+          studentCode: '2학년 1반 1번 김철수',
+          gradeNum: 2,
+          classNum: 1,
+          studentNum: 1,
+          submittedAt: new Date(Date.now() - 30 * 60000).toISOString().replace('T', ' ').substring(0, 19),
+          totalScore: 100,
+          maxScore: 100,
+          answers: {
+            'q-he1-1': { studentAnswer: '3', isCorrect: true, score: 25 },
+            'q-he1-2': { studentAnswer: '0', isCorrect: true, score: 25 },
+            'q-he1-3': { studentAnswer: '식품표시제도', isCorrect: true, score: 25 },
+            'q-he1-4': { studentAnswer: '단백질', isCorrect: true, score: 25 },
+          }
+        },
+        {
+          id: 'sub-2',
+          quizId: defaultQuiz.id,
+          quizTitle: defaultQuiz.title,
+          classCode: defaultQuiz.classCode,
+          studentCode: '2학년 1반 2번 이영희',
+          gradeNum: 2,
+          classNum: 1,
+          studentNum: 2,
+          submittedAt: new Date(Date.now() - 15 * 60000).toISOString().replace('T', ' ').substring(0, 19),
+          totalScore: 75,
+          maxScore: 100,
+          answers: {
+            'q-he1-1': { studentAnswer: '3', isCorrect: true, score: 25 },
+            'q-he1-2': { studentAnswer: '0', isCorrect: true, score: 25 },
+            'q-he1-3': { studentAnswer: '식품표시제도', isCorrect: true, score: 25 },
+            'q-he1-4': { studentAnswer: '탄수화물', isCorrect: false, score: 0 },
+          }
+        }
+      ];
+    }
+
+    // Switch Main Navigation Tabs
+    function switchMainTab(tab) {
+      const studentBtn = document.getElementById('nav-student-btn');
+      const teacherBtn = document.getElementById('nav-teacher-btn');
+      const studentView = document.getElementById('student-view');
+      const teacherView = document.getElementById('teacher-view');
+
+      if (tab === 'student') {
+        studentBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow-sm";
+        teacherBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700/50";
+        studentView.classList.remove('hidden');
+        teacherView.classList.add('hidden');
+        populateStudentQuizDropdown();
+      } else {
+        teacherBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow-sm";
+        studentBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700/50";
+        teacherView.classList.remove('hidden');
+        studentView.classList.add('hidden');
+        checkTeacherAuth();
+      }
+    }
+
+    // Student Quiz Dropdown Population
+    function populateStudentQuizDropdown() {
+      const select = document.getElementById('student-quiz-select');
+      select.innerHTML = '';
+      quizzes.forEach(q => {
+        const opt = document.createElement('option');
+        opt.value = q.id;
+        opt.textContent = `[${q.grade} ${q.classCode}] ${q.title} (${q.questions.length}문항)`;
+        select.appendChild(opt);
+      });
+    }
+
+    // Student Mode Flow Handlers
+    function handleStudentStart(e) {
+      e.preventDefault();
+      const quizId = document.getElementById('student-quiz-select').value;
+      const grade = document.getElementById('student-grade-input').value;
+      const classNum = document.getElementById('student-class-input').value;
+      const num = document.getElementById('student-num-input').value;
+      const name = document.getElementById('student-name-input').value.trim();
+
+      activeQuiz = quizzes.find(q => q.id === quizId);
+      if (!activeQuiz) return;
+
+      const codeStr = `${grade}학년 ${classNum}반 ${num}번${name ? ' ' + name : ''}`;
+      activeStudentInfo = {
+        gradeNum: parseInt(grade, 10),
+        classNum: parseInt(classNum, 10),
+        studentNum: parseInt(num, 10),
+        name: name,
+        codeStr: codeStr
+      };
+
+      // Show Solve UI
+      document.getElementById('student-step-entry').classList.add('hidden');
+      document.getElementById('student-step-solve').classList.remove('hidden');
+
+      document.getElementById('quiz-solve-badge').innerText = activeQuiz.classCode;
+      document.getElementById('quiz-solve-title').innerText = activeQuiz.title;
+      document.getElementById('quiz-solve-student').innerText = codeStr;
+
+      renderQuestionsForSolve(activeQuiz);
+    }
+
+    function renderQuestionsForSolve(quiz) {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      quiz.questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4";
+
+        let html = `
+          <div class="flex items-start justify-between gap-3">
+            <h4 class="font-bold text-base text-slate-900 leading-snug">
+              <span class="text-blue-600 font-black mr-1">${idx + 1}.</span> ${q.question}
+            </h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[11px] shrink-0 border border-slate-200">
+              ${q.points}점
+            </span>
+          </div>
+        `;
+
+        if (q.type === 'multiple_choice' && q.options) {
+          html += `<div class="space-y-2 pt-1">`;
+          q.options.forEach((opt, oIdx) => {
+            html += `
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50/50 hover:border-blue-200 transition cursor-pointer font-medium text-xs text-slate-800">
+                <input type="radio" name="question-${q.id}" value="${oIdx}" class="w-4 h-4 text-blue-600" required>
+                <span>${oIdx + 1}) ${opt}</span>
+              </label>
+            `;
+          });
+          html += `</div>`;
+        } else {
+          html += `
+            <div class="pt-1">
+              <input type="text" name="question-${q.id}" placeholder="정답을 입력하세요..." class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm text-slate-900 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500" required>
+            </div>
+          `;
+        }
+
+        card.innerHTML = html;
+        container.appendChild(card);
+      });
+    }
+
+    function cancelQuizSolving() {
+      if (confirm('퀴즈 풀기를 중단하시겠습니까?')) {
+        resetStudentView();
+      }
+    }
+
+    function resetStudentView() {
+      activeQuiz = null;
+      activeStudentInfo = null;
+      document.getElementById('student-step-entry').classList.remove('hidden');
+      document.getElementById('student-step-solve').classList.add('hidden');
+      document.getElementById('student-step-result').classList.add('hidden');
+    }
+
+    // Submit & Grade Student Answers
+    function handleStudentSubmit(e) {
+      e.preventDefault();
+      if (!activeQuiz || !activeStudentInfo) return;
+
+      const formData = new FormData(e.target);
+      const answersMap = {};
+      let totalScore = 0;
+      let maxScore = 0;
+
+      activeQuiz.questions.forEach(q => {
+        maxScore += q.points;
+        const userAns = (formData.get(`question-${q.id}`) || '').toString().trim();
+        let isCorrect = false;
+
+        if (q.type === 'multiple_choice') {
+          isCorrect = userAns === q.correctAnswer.trim();
+        } else {
+          // Short answer grading logic with multiple candidates & normalization
+          const normInput = userAns.replace(/\s+/g, '').toLowerCase();
+
+          const candidates = [];
+          if (q.correctAnswer) {
+            q.correctAnswer.split(/[,/;\n]+/).forEach(c => candidates.push(c));
+          }
+          if (q.acceptableAnswers && Array.isArray(q.acceptableAnswers)) {
+            q.acceptableAnswers.forEach(acc => {
+              acc.split(/[,/;\n]+/).forEach(c => candidates.push(c));
+            });
+          }
+
+          // Synonym check
+          if (candidates.some(c => c.trim().toLowerCase() === '염도')) candidates.push('염분');
+
+          const normalizedCandidates = candidates
+            .map(c => c.replace(/\s+/g, '').toLowerCase())
+            .filter(c => c.length > 0);
+
+          isCorrect = normInput.length > 0 && normalizedCandidates.includes(normInput);
+        }
+
+        const score = isCorrect ? q.points : 0;
+        totalScore += score;
+
+        answersMap[q.id] = {
+          studentAnswer: userAns,
+          isCorrect: isCorrect,
+          score: score
+        };
+      });
+
+      const submission = {
+        id: 'sub-' + Date.now(),
+        quizId: activeQuiz.id,
+        quizTitle: activeQuiz.title,
+        classCode: activeQuiz.classCode,
+        studentCode: activeStudentInfo.codeStr,
+        gradeNum: activeStudentInfo.gradeNum,
+        classNum: activeStudentInfo.classNum,
+        studentNum: activeStudentInfo.studentNum,
+        submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        totalScore: totalScore,
+        maxScore: maxScore,
+        answers: answersMap
+      };
+
+      submissions.unshift(submission);
+      localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(submissions));
+
+      // Show Results
+      renderStudentResults(activeQuiz, submission);
+    }
+
+    function renderStudentResults(quiz, sub) {
+      document.getElementById('student-step-solve').classList.add('hidden');
+      document.getElementById('student-step-result').classList.remove('hidden');
+
+      document.getElementById('result-student-info').innerText = `${sub.studentCode} 학생`;
+      document.getElementById('result-score-text').innerText = `${sub.totalScore}점 / ${sub.maxScore}점`;
+      document.getElementById('result-accuracy-text').innerText = `${Math.round((sub.totalScore / sub.maxScore) * 100)}%`;
+
+      const container = document.getElementById('result-review-container');
+      container.innerHTML = '';
+
+      quiz.questions.forEach((q, idx) => {
+        const ans = sub.answers[q.id] || { studentAnswer: '-', isCorrect: false, score: 0 };
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-5 border ${ans.isCorrect ? 'border-emerald-200 bg-emerald-50/20' : 'border-red-200 bg-red-50/20'} space-y-3`;
+
+        let optionsText = '';
+        if (q.type === 'multiple_choice' && q.options) {
+          const optIdx = parseInt(q.correctAnswer, 10);
+          optionsText = `${optIdx + 1}번 (${q.options[optIdx]})`;
+        } else {
+          optionsText = q.correctAnswer;
+        }
+
+        let acceptableText = '';
+        if (q.type === 'short_answer' && q.acceptableAnswers && q.acceptableAnswers.length > 0) {
+          acceptableText = `<span class="block text-[11px] font-normal text-slate-500 mt-0.5">(추가 인정 답안: ${q.acceptableAnswers.join(', ')})</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-bold text-sm text-slate-900 leading-snug">
+              <span class="mr-1">${ans.isCorrect ? '⭕' : '❌'}</span>
+              ${idx + 1}. ${q.question}
+            </h4>
+            <span class="px-2 py-0.5 rounded-full font-extrabold text-[11px] ${ans.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+              ${ans.score}점 / ${q.points}점
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs bg-white p-3 rounded-xl border border-slate-200 font-medium">
+            <div>
+              <span class="text-slate-400 block text-[11px]">내가 제출한 답</span>
+              <span class="font-bold ${ans.isCorrect ? 'text-emerald-700' : 'text-red-600'}">
+                ${q.type === 'multiple_choice' && q.options && ans.studentAnswer ? `${parseInt(ans.studentAnswer, 10) + 1}번 (${q.options[parseInt(ans.studentAnswer, 10)]})` : (ans.studentAnswer || '(미제출)')}
+              </span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">모범 정답</span>
+              <span class="font-bold text-blue-700">
+                ${optionsText}
+                ${acceptableText}
+              </span>
+            </div>
+          </div>
+
+          ${q.explanation ? `
+            <div class="text-xs bg-slate-100 p-3 rounded-xl text-slate-700 font-normal leading-relaxed">
+              💡 <strong class="font-bold text-slate-900">해설:</strong> ${q.explanation}
+            </div>
+          ` : ''}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Teacher Auth Flow
+    function checkTeacherAuth() {
+      if (isTeacherUnlocked) {
+        document.getElementById('teacher-auth-gate').classList.add('hidden');
+        document.getElementById('teacher-main-content').classList.remove('hidden');
+        renderTeacherDashboard();
+      } else {
+        document.getElementById('teacher-auth-gate').classList.remove('hidden');
+        document.getElementById('teacher-main-content').classList.add('hidden');
+      }
+    }
+
+    function handleTeacherAuth(e) {
+      e.preventDefault();
+      const inputPass = document.getElementById('teacher-pass-input').value;
+      const realPass = localStorage.getItem(ADMIN_PASS_KEY) || '0720';
+
+      if (inputPass === realPass) {
+        isTeacherUnlocked = true;
+        showToast('교사 대시보드 인증에 성공하였습니다.');
+        checkTeacherAuth();
+      } else {
+        alert('비밀번호가 일치하지 않습니다. (기본 비밀번호: 0720)');
+      }
+    }
+
+    function lockTeacherDashboard() {
+      isTeacherUnlocked = false;
+      document.getElementById('teacher-pass-input').value = '';
+      checkTeacherAuth();
+      showToast('교사 대시보드가 잠겼습니다.');
+    }
+
+    // Teacher Dashboard Filter & Render Engine
+    function renderTeacherDashboard() {
+      populateTeacherQuizFilter();
+
+      const gradeFilter = document.getElementById('teacher-filter-grade').value;
+      const quizFilter = document.getElementById('teacher-filter-quiz').value;
+      const searchText = document.getElementById('teacher-search-input').value.trim().toLowerCase();
+
+      let filtered = submissions;
+
+      if (gradeFilter !== 'all') {
+        filtered = filtered.filter(s => s.gradeNum === parseInt(gradeFilter, 10));
+      }
+      if (quizFilter !== 'all') {
+        filtered = filtered.filter(s => s.quizId === quizFilter);
+      }
+      if (searchText) {
+        filtered = filtered.filter(s => s.studentCode.toLowerCase().includes(searchText));
+      }
+
+      // 1. Calculate Metrics
+      const totalCount = filtered.length;
+      const avgScore = totalCount > 0 ? Math.round(filtered.reduce((acc, curr) => acc + curr.totalScore, 0) / totalCount) : 0;
+      const perfectCount = filtered.filter(s => s.totalScore === s.maxScore).length;
+      const lowestScore = totalCount > 0 ? Math.min(...filtered.map(s => s.totalScore)) : 0;
+
+      document.getElementById('metric-total-count').innerText = `${totalCount}명`;
+      document.getElementById('metric-avg-score').innerText = `${avgScore}점`;
+      document.getElementById('metric-perfect-count').innerText = `${perfectCount}명`;
+      document.getElementById('metric-lowest-score').innerText = `${lowestScore}점`;
+
+      // 2. Question Accuracy Bars Analysis
+      renderQuestionStatsBars(quizFilter, filtered);
+
+      // 3. Registered Quizzes List
+      renderTeacherQuizList();
+
+      // 4. Submissions Log Table
+      renderSubmissionsTable(filtered);
+    }
+
+    function populateTeacherQuizFilter() {
+      const select = document.getElementById('teacher-filter-quiz');
+      const currentVal = select.value || 'all';
+      select.innerHTML = '<option value="all">전체 형성평가 퀴즈</option>';
+
+      quizzes.forEach(q => {
+        const opt = document.createElement('option');
+        opt.value = q.id;
+        opt.textContent = `[${q.grade} ${q.classCode}] ${q.title}`;
+        select.appendChild(opt);
+      });
+
+      select.value = currentVal;
+    }
+
+    function resetTeacherFilters() {
+      document.getElementById('teacher-filter-grade').value = 'all';
+      document.getElementById('teacher-filter-quiz').value = 'all';
+      document.getElementById('teacher-search-input').value = '';
+      renderTeacherDashboard();
+    }
+
+    function renderQuestionStatsBars(selectedQuizId, currentSubmissions) {
+      const card = document.getElementById('question-stats-card');
+      const container = document.getElementById('question-stats-bars');
+      container.innerHTML = '';
+
+      let targetQuiz = quizzes.find(q => q.id === selectedQuizId);
+      if (!targetQuiz) targetQuiz = quizzes[0];
+
+      if (!targetQuiz) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+
+      const quizSubs = currentSubmissions.filter(s => s.quizId === targetQuiz.id);
+      const totalSubsCount = quizSubs.length;
+
+      targetQuiz.questions.forEach((q, idx) => {
+        let correctCount = 0;
+        if (totalSubsCount > 0) {
+          correctCount = quizSubs.filter(s => s.answers && s.answers[q.id] && s.answers[q.id].isCorrect).length;
+        }
+        const rate = totalSubsCount > 0 ? Math.round((correctCount / totalSubsCount) * 100) : 0;
+
+        const row = document.createElement('div');
+        row.className = "space-y-1 text-xs";
+        row.innerHTML = `
+          <div class="flex items-center justify-between font-bold text-slate-700">
+            <span class="truncate max-w-md">${idx + 1}번. ${q.question}</span>
+            <span class="${rate >= 80 ? 'text-emerald-600' : rate >= 50 ? 'text-blue-600' : 'text-red-600'}">${rate}% (${correctCount}/${totalSubsCount}명)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300 ${rate >= 80 ? 'bg-emerald-500' : rate >= 50 ? 'bg-blue-500' : 'bg-red-500'}" style="width: ${rate}%"></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderTeacherQuizList() {
+      const container = document.getElementById('teacher-quiz-list');
+      container.innerHTML = '';
+
+      quizzes.forEach(q => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2 text-xs";
+        item.innerHTML = `
+          <div class="truncate">
+            <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold text-[10px] mr-1.5">${q.classCode}</span>
+            <strong class="font-bold text-slate-900">${q.title}</strong>
+            <p class="text-[11px] text-slate-500 mt-0.5 truncate">${q.description}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="editQuiz('${q.id}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition font-bold text-[11px]">수정</button>
+            <button onclick="openDeleteQuizModal('${q.id}')" class="p-1.5 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 transition font-bold text-[11px]">삭제</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function renderSubmissionsTable(list) {
+      const tbody = document.getElementById('submission-table-body');
+      tbody.innerHTML = '';
+      document.getElementById('submission-count-badge').innerText = `총 ${list.length}건`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="p-6 text-center text-slate-400 font-medium">제출된 답안 기록이 없습니다.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      list.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-slate-900">${s.studentCode}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 bg-slate-100 border text-slate-700 rounded font-bold text-[10px] mr-1">${s.classCode}</span>
+            ${s.quizTitle || ''}
+          </td>
+          <td class="p-3 font-extrabold ${s.totalScore === s.maxScore ? 'text-emerald-600' : 'text-blue-600'}">
+            ${s.totalScore}점 / ${s.maxScore}점
+          </td>
+          <td class="p-3 text-slate-400 text-[11px]">${s.submittedAt}</td>
+          <td class="p-3 text-right">
+            <button onclick="openStudentDetailModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] mr-1 transition">상세보기</button>
+            <button onclick="openDeleteSubmissionModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-[11px] transition">삭제</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Modal Operations
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Student Detail Modal
+    function openStudentDetailModal(subId) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+
+      const quiz = quizzes.find(q => q.id === sub.quizId);
+      document.getElementById('modal-student-title').innerText = `${sub.studentCode} 답안 기록`;
+      document.getElementById('modal-student-subtitle').innerText = `${sub.quizTitle} (${sub.submittedAt}) - 취득 점수: ${sub.totalScore}점/${sub.maxScore}점`;
+
+      const body = document.getElementById('modal-student-body');
+      body.innerHTML = '';
+
+      if (quiz) {
+        quiz.questions.forEach((q, idx) => {
+          const ans = sub.answers[q.id] || { studentAnswer: '-', isCorrect: false, score: 0 };
+          const div = document.createElement('div');
+          div.className = `p-3.5 rounded-xl border ${ans.isCorrect ? 'border-emerald-200 bg-emerald-50/20' : 'border-red-200 bg-red-50/20'} space-y-2 text-xs`;
+
+          let optText = q.correctAnswer;
+          if (q.type === 'multiple_choice' && q.options) {
+            optText = `${parseInt(q.correctAnswer, 10) + 1}번 (${q.options[parseInt(q.correctAnswer, 10)]})`;
+          }
+
+          let acceptableText = '';
+          if (q.type === 'short_answer' && q.acceptableAnswers && q.acceptableAnswers.length > 0) {
+            acceptableText = `<span class="block text-[10px] text-slate-500 font-normal">(추가 인정: ${q.acceptableAnswers.join(', ')})</span>`;
+          }
+
+          div.innerHTML = `
+            <div class="flex items-center justify-between font-bold">
+              <span>${ans.isCorrect ? '⭕' : '❌'} ${idx + 1}. ${q.question}</span>
+              <span class="${ans.isCorrect ? 'text-emerald-700' : 'text-red-600'}">${ans.score}점</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 bg-white p-2.5 rounded-lg border text-slate-800">
+              <div>제출 답: <strong class="font-bold">${q.type === 'multiple_choice' && q.options && ans.studentAnswer ? `${parseInt(ans.studentAnswer, 10) + 1}번` : (ans.studentAnswer || '(미제출)')}</strong></div>
+              <div>정답: <strong class="font-bold text-blue-700">${optText} ${acceptableText}</strong></div>
+            </div>
+          `;
+          body.appendChild(div);
+        });
+      }
+
+      openModal('modal-student-detail');
+    }
+
+    // Submission Delete Modal
+    function openDeleteSubmissionModal(subId) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+      submissionToDeleteId = subId;
+      document.getElementById('modal-delete-submission-text').innerText = `${sub.studentCode} (${sub.quizTitle}) - ${sub.totalScore}점`;
+      openModal('modal-delete-submission');
+    }
+
+    function confirmDeleteSubmission() {
+      if (!submissionToDeleteId) return;
+      submissions = submissions.filter(s => s.id !== submissionToDeleteId);
+      localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(submissions));
+      submissionToDeleteId = null;
+      closeModal('modal-delete-submission');
+      renderTeacherDashboard();
+      showToast('답안 기록이 삭제되었습니다.');
+    }
+
+    // Clear All Submissions Modal
+    function openClearAllModal() {
+      openModal('modal-clear-all');
+    }
+
+    function confirmClearSubmissions(mode) {
+      if (mode === 'all') {
+        submissions = [];
+        localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(submissions));
+        showToast('모든 제출 답안이 초기화되었습니다.');
+      } else {
+        const gradeFilter = document.getElementById('teacher-filter-grade').value;
+        const quizFilter = document.getElementById('teacher-filter-quiz').value;
+        const searchText = document.getElementById('teacher-search-input').value.trim().toLowerCase();
+
+        submissions = submissions.filter(s => {
+          let match = true;
+          if (gradeFilter !== 'all' && s.gradeNum !== parseInt(gradeFilter, 10)) match = false;
+          if (quizFilter !== 'all' && s.quizId !== quizFilter) match = false;
+          if (searchText && !s.studentCode.toLowerCase().includes(searchText)) match = false;
+          return !match;
+        });
+
+        localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(submissions));
+        showToast('선택 조건의 제출 답안이 삭제되었습니다.');
+      }
+
+      closeModal('modal-clear-all');
+      renderTeacherDashboard();
+    }
+
+    // Delete Quiz Modal
+    function openDeleteQuizModal(quizId) {
+      if (quizzes.length <= 1) {
+        showToast('최소 1개 이상의 형성평가 퀴즈가 존재해야 합니다.');
+        return;
+      }
+      const q = quizzes.find(x => x.id === quizId);
+      if (!q) return;
+      quizToDeleteId = quizId;
+      document.getElementById('modal-delete-quiz-text').innerText = `[${q.classCode}] ${q.title}`;
+      openModal('modal-delete-quiz');
+    }
+
+    function confirmDeleteQuiz() {
+      if (!quizToDeleteId) return;
+      quizzes = quizzes.filter(q => q.id !== quizToDeleteId);
+      localStorage.setItem(QUIZZES_KEY, JSON.stringify(quizzes));
+      quizToDeleteId = null;
+      closeModal('modal-delete-quiz');
+      renderTeacherDashboard();
+      showToast('퀴즈가 삭제되었습니다.');
+    }
+
+    // Quiz Builder Modal Logic
+    function openQuizBuilder(quizToEdit) {
+      builderEditingQuiz = quizToEdit ? JSON.parse(JSON.stringify(quizToEdit)) : {
+        id: 'quiz-' + Date.now(),
+        title: '',
+        subject: '가정',
+        grade: '중1',
+        classCode: '가정1',
+        description: '',
+        createdAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        questions: [
+          {
+            id: 'q-' + Date.now() + '-1',
+            type: 'multiple_choice',
+            question: '',
+            options: ['', '', '', ''],
+            correctAnswer: '0',
+            explanation: '',
+            points: 25
+          }
+        ]
+      };
+
+      document.getElementById('quiz-builder-modal-title').innerText = quizToEdit ? '형성평가 퀴즈 수정' : '새 형성평가 퀴즈 출제';
+      document.getElementById('builder-quiz-title').value = builderEditingQuiz.title;
+      document.getElementById('builder-quiz-subject').value = builderEditingQuiz.subject;
+      document.getElementById('builder-quiz-grade').value = builderEditingQuiz.grade;
+      document.getElementById('builder-quiz-code').value = builderEditingQuiz.classCode;
+      document.getElementById('builder-quiz-desc').value = builderEditingQuiz.description;
+
+      renderBuilderQuestionsList();
+      openModal('modal-quiz-builder');
+    }
+
+    function editQuiz(quizId) {
+      const q = quizzes.find(x => x.id === quizId);
+      if (q) openQuizBuilder(q);
+    }
+
+    function renderBuilderQuestionsList() {
+      const container = document.getElementById('builder-questions-list');
+      container.innerHTML = '';
+
+      builderEditingQuiz.questions.forEach((q, qIdx) => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3";
+
+        let typeOptions = `
+          <div class="flex items-center gap-3">
+            <label class="font-bold text-slate-700">문항 유형:</label>
+            <select onchange="updateBuilderQuestionType(${qIdx}, this.value)" class="px-2.5 py-1 border rounded bg-white font-bold">
+              <option value="multiple_choice" ${q.type === 'multiple_choice' ? 'selected' : ''}>객관식 (4지선다)</option>
+              <option value="short_answer" ${q.type === 'short_answer' ? 'selected' : ''}>단답형</option>
+            </select>
+          </div>
+        `;
+
+        let bodyHtml = '';
+
+        if (q.type === 'multiple_choice') {
+          const opts = q.options || ['', '', '', ''];
+          bodyHtml += '<div class="space-y-2 pt-1">';
+          opts.forEach((optStr, oIdx) => {
+            bodyHtml += `
+              <div class="flex items-center gap-2">
+                <input type="radio" name="builder-correct-${q.id}" ${q.correctAnswer === oIdx.toString() ? 'checked' : ''} onchange="builderEditingQuiz.questions[${qIdx}].correctAnswer = '${oIdx}'">
+                <span class="font-bold text-slate-700 w-6">${oIdx + 1})</span>
+                <input type="text" value="${optStr}" oninput="builderEditingQuiz.questions[${qIdx}].options[${oIdx}] = this.value" placeholder="보기 ${oIdx + 1} 입력..." class="flex-1 px-3 py-1.5 border rounded bg-white">
+              </div>
+            `;
+          });
+          bodyHtml += '</div>';
+        } else {
+          bodyHtml += `
+            <div class="bg-white p-3 rounded-lg border space-y-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">대표 정답 (필수)</label>
+                <input type="text" value="${q.correctAnswer || ''}" oninput="builderEditingQuiz.questions[${qIdx}].correctAnswer = this.value" placeholder="예: 단백질" class="w-full px-3 py-1.5 border rounded font-bold text-emerald-800">
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">추가 인정 답안 (선택: 쉼표나 슬래시로 구분)</label>
+                <input type="text" value="${(q.acceptableAnswers || []).join(', ')}" oninput="updateBuilderAcceptableAnswers(${qIdx}, this.value)" placeholder="예: 프로틴, protein" class="w-full px-3 py-1.5 border rounded">
+              </div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b pb-2">
+            <span class="font-black text-slate-800 text-sm">문항 ${qIdx + 1}</span>
+            <div class="flex items-center gap-2">
+              <input type="number" value="${q.points || 25}" oninput="builderEditingQuiz.questions[${qIdx}].points = parseInt(this.value, 10) || 0" class="w-16 px-2 py-1 border rounded text-center font-bold" title="배점">
+              <span class="font-bold text-slate-500">점</span>
+              <button onclick="deleteBuilderQuestion(${qIdx})" class="text-red-500 font-bold px-2 py-1 bg-red-50 rounded hover:bg-red-100">삭제</button>
+            </div>
+          </div>
+
+          <input type="text" value="${q.question}" oninput="builderEditingQuiz.questions[${qIdx}].question = this.value" placeholder="질문 내용을 입력하세요..." class="w-full px-3 py-2 border rounded font-bold text-slate-900 bg-white">
+
+          ${typeOptions}
+          ${bodyHtml}
+
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">문항 해설</label>
+            <input type="text" value="${q.explanation || ''}" oninput="builderEditingQuiz.questions[${qIdx}].explanation = this.value" placeholder="정답 및 오답 해설..." class="w-full px-3 py-1.5 border rounded bg-white">
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function addBuilderQuestion() {
+      builderEditingQuiz.questions.push({
+        id: 'q-' + Date.now() + '-' + (builderEditingQuiz.questions.length + 1),
+        type: 'multiple_choice',
+        question: '',
+        options: ['', '', '', ''],
+        correctAnswer: '0',
+        explanation: '',
+        points: 25
+      });
+      renderBuilderQuestionsList();
+    }
+
+    function updateBuilderQuestionType(qIdx, newType) {
+      const q = builderEditingQuiz.questions[qIdx];
+      q.type = newType;
+      if (newType === 'multiple_choice') {
+        q.options = ['', '', '', ''];
+        q.correctAnswer = '0';
+      } else {
+        delete q.options;
+        q.correctAnswer = '';
+        q.acceptableAnswers = [];
+      }
+      renderBuilderQuestionsList();
+    }
+
+    function updateBuilderAcceptableAnswers(qIdx, rawVal) {
+      const list = rawVal.split(/[,/]+/).map(s => s.trim()).filter(Boolean);
+      builderEditingQuiz.questions[qIdx].acceptableAnswers = list;
+    }
+
+    function deleteBuilderQuestion(qIdx) {
+      if (builderEditingQuiz.questions.length <= 1) {
+        showToast('최소 1개 이상의 문항이 존재해야 합니다.');
+        return;
+      }
+      builderEditingQuiz.questions.splice(qIdx, 1);
+      renderBuilderQuestionsList();
+    }
+
+    function saveBuilderQuiz() {
+      const title = document.getElementById('builder-quiz-title').value.trim();
+      const subject = document.getElementById('builder-quiz-subject').value.trim();
+      const grade = document.getElementById('builder-quiz-grade').value;
+      const classCode = document.getElementById('builder-quiz-code').value.trim();
+      const description = document.getElementById('builder-quiz-desc').value.trim();
+
+      if (!title || !classCode) {
+        alert('퀴즈 제목과 수업 코드는 필수 항목입니다.');
+        return;
+      }
+
+      builderEditingQuiz.title = title;
+      builderEditingQuiz.subject = subject;
+      builderEditingQuiz.grade = grade;
+      builderEditingQuiz.classCode = classCode;
+      builderEditingQuiz.description = description;
+
+      const idx = quizzes.findIndex(q => q.id === builderEditingQuiz.id);
+      if (idx >= 0) {
+        quizzes[idx] = builderEditingQuiz;
+      } else {
+        quizzes.push(builderEditingQuiz);
+      }
+
+      localStorage.setItem(QUIZZES_KEY, JSON.stringify(quizzes));
+      closeModal('modal-quiz-builder');
+      renderTeacherDashboard();
+      showToast(`'${title}' 퀴즈가 저장되었습니다.`);
+    }
+
+    // Application Bootstrap Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      initData();
+    });
+  </script>
+</body>
+</html>
